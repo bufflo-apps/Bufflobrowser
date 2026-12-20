@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuffloBrowser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="topSpacer"></span>
+  <select id="engine" title="Search engine">
+    <option value="duckduckgo">DuckDuckGo</option>
+    <option value="brave">Brave Search</option>
+    <option value="google">Google</option>
+    <option value="naver">Naver</option>
+    <option value="bing">Bing</option>
+    <option value="startpage">Startpage</option>
+    <option value="ecosia">Ecosia</option>
+    <option value="mojeek">Mojeek</option>
+    <option value="custom">Custom…</option>
+  </select>
+  <button id="langBtn">한국어</button>
+  <button id="themeBtn" title="Theme">🎨</button>
+</header>
+<div class="toolbar">
+  <button id="backBtn" class="primary iconBtn" data-tip="Hide settings, back to the browser window" aria-label="Hide settings, back to the browser window"><span class="btnIcon">↩</span><span class="btnLabel" id="lblBack">Browser</span></button>
+  <button id="goPrivate" class="iconBtn" data-tip="Open in a private window (no history kept)" aria-label="Open in a private window (no history kept)"><span class="btnIcon">🕵</span><span class="btnLabel" id="lblPrivate">Private</span></button>
+  <span class="toolbarSep"></span>
+  <button id="bmAllOpen" class="iconBtn" data-tip="Bookmark all open tabs" aria-label="Bookmark all open tabs"><span class="btnIcon">⭐</span><span class="btnLabel" id="lblBmAll">Bookmark all</span></button>
+  <button id="bmOpenFolder" class="iconBtn" data-tip="Open folder" aria-label="Open folder"><span class="btnIcon">📁</span><span class="btnLabel" id="lblBmOpenFolder">Open folder</span></button>
+  <button id="bmExport" class="iconBtn" data-tip="Export bookmarks" aria-label="Export bookmarks"><span class="btnIcon">📤</span><span class="btnLabel" id="lblBmExport">Export</span></button>
+  <label class="fileBtn iconBtn" id="bmImportLabel" data-tip="Import bookmarks" aria-label="Import bookmarks"><span class="btnIcon">📥</span><span class="btnLabel" id="lblBmImport">Import</span><input type="file" id="bmImport" accept=".json,.html,.htm" hidden></label>
+  <button id="bmDedupe" class="iconBtn" data-tip="Remove duplicates" aria-label="Remove duplicates"><span class="btnIcon">🧹</span><span class="btnLabel" id="lblBmDedupe">Dedupe</span></button>
+</div>
+<div id="layout">
+<aside id="sideNav">
+  <button class="side-item" data-target="winSection"><span>🪟</span><span id="navWin">Open tabs</span></button>
+  <button class="side-item" data-target="bmSection"><span>🔖</span><span id="navBm">Bookmarks</span></button>
+  <button class="side-item" data-target="onetabSection"><span>📥</span><span id="navOnetab">OneTab</span></button>
+  <button class="side-item" data-target="sessionSection"><span>💾</span><span id="navSessions">Sessions</span></button>
+  <button class="side-item" data-target="histSection"><span>🕘</span><span id="navHist">History</span></button>
+  <button class="side-item" data-target="settingsSection"><span>⚙</span><span id="navSettings">Settings</span></button>
+  <button class="side-item" data-target="helpSection"><span>❓</span><span id="navHelp">Help</span></button>
+</aside>
+<main>
+  <div id="sessionBar" class="banner" hidden>
+    <span id="sessionText"></span>
+    <button id="sessionRestore">Restore</button>
+    <button id="sessionDismiss" class="ghost">Dismiss</button>
+  </div>
+
+  <div class="addr">
+    <input id="q" list="suggest" placeholder="Search or type an address, then Enter" autofocus>
+    <datalist id="suggest"></datalist>
+    <button id="goBtn" class="primary">Go</button>
+  </div>
+  <div class="row small">
+    <label><input type="checkbox" id="shieldChk"> <span id="shieldLabel">🛡 Shield (block ads/trackers)</span></label>
+    <span id="shieldNote" class="dim"></span>
+  </div>
+
+  <section id="winSection">
+    <h3><span id="winTitle">Open tabs &amp; private windows</span> <span id="winCount" class="dim"></span></h3>
+    <div id="windows"></div>
+    <p id="winEmpty" class="dim"></p>
+  </section>
+
+  <section id="bmSection">
+    <h3 id="bmTitle">Bookmarks</h3>
+    <div class="row">
+      <select id="bmFolderFilter"></select>
+      <input id="bmSearch" class="grow" placeholder="Search bookmarks">
+      <select id="bmSort" title="Sort bookmarks">
+        <option value="added">Added order</option>
+        <option value="name">Name</option>
+        <option value="folder">Folder</option>
+        <option value="recent">Recent first</option>
+      </select>
+    </div>
+    <div id="bookmarks" class="bmRows"></div>
+    <div class="add">
+      <input id="bmName" placeholder="Name">
+      <input id="bmUrl" placeholder="https://...">
+      <input id="bmFolder" placeholder="Folder (optional)">
+      <button id="bmAdd">+ Add</button>
+    </div>
+    <p class="dim small" id="bmHint"></p>
+  </section>
+
+  <section id="onetabSection">
+    <h3><span id="onetabTitle">OneTab</span> <span id="onetabCount" class="dim"></span></h3>
+    <p class="dim small" id="onetabHint"></p>
+    <div id="onetab"></div>
+  </section>
+
+  <section id="sessionSection">
+    <h3><span id="sessionTitle">Tab sessions</span> <span id="sessionCount" class="dim"></span></h3>
+    <div class="row">
+      <input id="sessionName" class="grow" placeholder="Session name">
+      <button id="sessionSave">Save current tabs</button>
+    </div>
+    <p class="dim small" id="sessionHint"></p>
+    <div id="sessions"></div>
+  </section>
+
+  <section id="histSection">
+    <h3 id="histTitle">History</h3>
+    <div class="row">
+      <input id="histSearch" class="grow" placeholder="Search history">
+      <button id="histClear" class="ghost">Clear history</button>
+    </div>
+    <div id="history"></div>
+  </section>
+
+  <section id="settingsSection">
+    <h3 id="setTitle">Settings</h3>
+    <div class="settings">
+      <label><span id="customEngineLabel">Custom search URL (use %s for the query)</span>
+        <input id="customEngine" placeholder="https://example.com/search?q=%s"></label>
+      <label><span id="homepageLabel">Homepage</span>
+        <input id="homepage" placeholder="https://..."></label>
+      <label class="check"><input type="checkbox" id="startupChk"> <span id="startupLabel">Open homepage on startup</span></label>
+      <label><span id="uaLabel">User agent</span>
+        <select id="uaSel">
+          <option value="">Default (Chrome-compatible, recommended)</option>
+          <option value="webkit">WebKit (system default)</option>
+          <option value="Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0">Firefox (Linux)</option>
+          <option value="">Chrome (Linux, engine version)</option>
+          <option value="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0 Mobile Safari/537.36">Mobile (Android)</option>
+        </select></label>
+      <label class="check"><input type="checkbox" id="cosmeticChk"> <span id="cosmeticLabel">Cosmetic ad hiding + element picker rules</span></label>
+      <label><span id="shieldBlockLabel">Extra blocked domains (one per line; EasyList ||domain^ and hosts format also accepted)</span>
+        <textarea id="shieldBlock" rows="4" placeholder="ads.example.com&#10;||tracker.example.net^"></textarea></label>
+      <label><span id="shieldAllowLabel">Allowed domains (never blocked, one per line)</span>
+        <textarea id="shieldAllow" rows="2" placeholder="example.com"></textarea></label>
+      <p class="dim small" id="shieldApplyNote"></p>
+      <label><span id="maxLiveLabel">Memory limit: max live tabs (0 = unlimited; extra tabs are suspended 💤)</span>
+        <input id="maxLive" type="number" min="0" max="100" step="1"></label>
+      <label><span id="idleLabel">Suspend tabs idle for minutes (0 = never; pinned/active exempt)</span>
+        <input id="idleMin" type="number" min="0" max="1440" step="1"></label>
+      <label><span id="dlDirLabel">Download folder</span>
+        <span class="row">
+          <input id="dlDir" class="grow" readonly placeholder="">
+          <button id="dlDirChoose" type="button">Choose…</button>
+          <button id="dlDirReset" type="button" class="ghost">Default</button>
+          <button id="dlDirOpen" type="button" class="ghost">Open</button>
+        </span></label>
+      <label class="check"><input type="checkbox" id="dlAskChk"> <span id="dlAskLabel">Ask where to save each file</span></label>
+      <p class="dim small" id="versionInfo"></p>
+      <div class="row">
+        <button id="suspendOthers" class="ghost">Suspend other tabs now</button>
+        <span id="tabStats" class="dim small"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="helpSection">
+    <h3 id="helpTitle">Shortcuts &amp; honest limits</h3>
+    <p id="note"></p>
+    <p id="shortcuts" class="dim small"></p>
+  </section>
+</main>
+</div>
+<footer><span id="statusBar"></span><span class="ver">bufflobrowser-v16 · v0.16.0</span></footer>
+<script src="app.js"></script>
+</body>
+</html>

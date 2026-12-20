@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuffloBrowser Tabs</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3e6d3;--panel:#efe3cd;--panel2:#fffdf7;--fg:#3d2f1e;--border:#cbb489;--btn:#fffaf0;--btnHover:#f7ead2;--accent:#b7793c;--onAccent:#ffffff;--tab:#e7d7b8;--tabActive:#fffdf7}
+body.dark{--bg:#0d1a11;--panel:#14251a;--panel2:#12241a;--fg:#e8f5e9;--border:#35543f;--btn:#1f3a28;--btnHover:#2a4d36;--accent:#2e7d4f;--onAccent:#eafff1;--tab:#1a2f21;--tabActive:#2a4d36}
+body.light{--bg:#ffffff;--panel:#f0f0f0;--panel2:#ffffff;--fg:#1a1a1a;--border:#cccccc;--btn:#f4f4f4;--btnHover:#e4e4e4;--accent:#0a6b2d;--onAccent:#ffffff;--tab:#e2e2e2;--tabActive:#ffffff}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:13px system-ui;background:var(--panel);color:var(--fg);display:flex;flex-direction:column}
+#tabbar{display:flex;align-items:flex-end;gap:4px;padding:5px 8px 0 6px;height:36px;flex:none}
+/* Tabs take only the width they need, so the ＋ new-tab button sits
+   immediately after the last tab on the left (not at the far right).
+   When tabs overflow, this strip shrinks/scrolls and ＋ stays visible. */
+#tabs{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;flex:0 1 auto;min-width:0;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:6px;background:var(--tab);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;padding:6px 8px 6px 10px;min-width:110px;max-width:220px;cursor:pointer;white-space:nowrap;flex:0 1 auto}
+.tab.active{background:var(--tabActive);font-weight:600}
+.tab img{width:14px;height:14px;flex:none}
+.tab .t{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tab .x{border:none;background:transparent;color:var(--fg);cursor:pointer;padding:1px 5px;border-radius:5px;font:inherit;flex:none}
+.tab .x:hover{background:var(--btnHover)}
+#newTab{border:1px solid var(--border);background:var(--btn);color:var(--fg);border-radius:8px;padding:2px 13px;cursor:pointer;font:inherit;font-size:19px;line-height:1.25;flex:none;margin-bottom:3px}
+#newTab:hover{background:var(--btnHover)}
+#ver{font-size:10px;opacity:.55;flex:none;margin-bottom:7px;margin-left:auto;padding-left:8px}
+#toolbar{display:flex;gap:6px;align-items:center;padding:5px 8px;height:48px;flex:none;background:var(--tabActive);border-top:1px solid var(--border)}
+#toolbar button{background:var(--btn);color:var(--fg);border:1px solid var(--border);border-radius:9px;width:48px;height:38px;padding:0;cursor:pointer;font:inherit;font-size:20px;white-space:nowrap;flex:none}
+#toolbar button:hover{background:var(--btnHover)}
+#addr{flex:1;min-width:0;background:var(--panel2);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px}
+#shield{white-space:nowrap;opacity:.9;font-size:14px;padding:0 4px;flex:none}
+/* v14: BuffloZip v25 size icon row below the address row,
+   52x46 buttons (20px icon + 12px name label under it), only the
+   bookmark button highlighted. Names also show on mouseover via #tip
+   (native title tooltips are slow / missing in WebKitGTK, and a
+   tooltip below the row would be clipped by the shell webview, so it
+   floats above the button). Shell height: tab 36 + address 48 +
+   icon row 54 = 138 (SHELL_H in lib.rs). */
+#iconbar{display:flex;gap:2px;align-items:center;padding:4px 8px;height:54px;flex:none;background:var(--tabActive);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#iconbar::-webkit-scrollbar{display:none}
+#iconbar button{background:var(--btn);color:var(--fg);border:1px solid var(--border);border-radius:8px;min-width:52px;height:46px;padding:4px 8px;cursor:pointer;font:inherit;line-height:1.15;white-space:nowrap;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#iconbar button .btnIcon{font-size:20px;line-height:1.1}
+#iconbar button .btnLabel{font-size:12px;font-weight:600}
+#iconbar button.primary{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+#iconbar button:hover,#iconbar button:focus-visible{background:var(--btnHover);outline:none}
+#iconbar button.primary:hover{background:var(--accent);filter:brightness(1.08)}
+#toast{cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;display:none;max-width:92%;background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tip{position:fixed;z-index:50;display:none;background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
+.tab.pinned{min-width:36px;max-width:44px;padding:6px 6px;justify-content:center}
+.tab.pinned .t{display:none}
+.tab.suspended{opacity:.55;font-style:italic}
+#panel{display:none;padding:8px;background:var(--panel);border-top:1px solid var(--border);flex-wrap:wrap;gap:6px;align-items:center}
+#panel.open{display:flex}
+#panel button{background:var(--btn);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
+#panel button:hover{background:var(--btnHover)}
+#panelStatus{flex-basis:100%;opacity:.85;font-size:12px;min-height:14px}
+/* Bookmark dropdown: the shell strip grows (tab webviews move down,
+   same as the ☰ panel) and the list sits in a right-anchored box
+   under the toolbar, so it reads as a dropdown, not a new page. */
+#panel.bm{display:block;padding:6px 8px 8px}
+.bmDrop{max-width:620px;margin-left:auto;background:var(--panel2);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden}
+.bmHead{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--border)}
+.bmHead input{flex:1;min-width:0;background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font:inherit}
+.bmHead select{max-width:180px;background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:6px 4px;font:inherit}
+.bmList{max-height:248px;overflow-y:auto;padding:4px}
+.bmFolderHead{font-size:11px;font-weight:700;opacity:.75;padding:7px 8px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmRow{display:flex;align-items:center;gap:8px;padding:7px 9px;min-height:40px;border-radius:7px;cursor:pointer;color:var(--fg)}
+.bmRow:hover,.bmRow:focus{background:var(--btnHover);outline:none}
+.bmRow img{width:20px;height:20px;flex:none}
+.bmRow .bmName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmRow .bmHost{font-size:11px;opacity:.65;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.bmRow .bmOps{flex:none;display:flex;gap:4px}
+.bmRow .bmOps button{padding:4px 8px;font-size:13px}
+.bmEmpty{padding:30px 12px;text-align:center;opacity:.8;font-size:14px}
+.bmFoot{display:flex;gap:6px;align-items:center;padding:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+.bmFoot .bmCount{margin-left:auto;font-size:12px;opacity:.8;white-space:nowrap}
+#panel.dl{display:block;padding:6px 8px 8px}
+.dlDrop{max-width:680px;margin-left:auto;background:var(--panel2);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden}
+.dlHead{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--border);font-weight:700}
+.dlHead .dlDir{font-weight:400;font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.dlList{max-height:248px;overflow-y:auto;padding:4px}
+.dlRow{display:flex;align-items:center;gap:8px;padding:7px 9px;min-height:40px;border-radius:7px}
+.dlRow:hover{background:var(--btnHover)}
+.dlRow .dlName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dlRow .dlMeta{font-size:11px;opacity:.7;white-space:nowrap}
+.dlRow button{padding:4px 8px;font-size:13px}
+.dlEmpty{padding:30px 12px;text-align:center;opacity:.8;font-size:14px}
+.dlFoot{display:flex;gap:6px;align-items:center;padding:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+#suggest{position:fixed;z-index:70;background:var(--panel2);color:var(--fg);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden;padding:4px}
+.sgRow{display:flex;align-items:center;gap:8px;padding:7px 9px;min-height:38px;border-radius:7px;cursor:pointer}
+.sgRow.sel,.sgRow:hover{background:var(--btnHover)}
+.sgRow img{width:16px;height:16px;flex:none}
+.sgRow .sgMain{flex:1;min-width:0}
+.sgRow .sgTitle{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgRow .sgUrl{font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgRow .sgKind{font-size:11px;opacity:.7;flex:none;white-space:nowrap}
+.sgHead{font-size:11px;font-weight:700;opacity:.7;padding:6px 9px 2px}
+</style>
+</head>
+<body>
+<div id="tabbar">
+  <div id="tabs"></div>
+  <button id="newTab" title="New tab (Ctrl+T)">＋</button>
+  <span id="ver">v0.16.0</span>
+</div>
+<div id="toolbar">
+  <button id="back" title="Back (Alt+Left)">◀</button>
+  <button id="forward" title="Forward (Alt+Right)">▶</button>
+  <button id="reload" title="Reload (Ctrl+R)">↻</button>
+  <input id="addr" placeholder="Search or type an address, then Enter">
+  <span id="shield" title="Shield: ads/trackers blocked on this page (JS-level)">🛡 0</span>
+</div>
+<div id="iconbar">
+  <button id="copy" title="Copy title + URL"><span class="btnIcon">☆</span><span class="btnLabel">Copy</span></button>
+  <button id="find" title="Find in page (Ctrl+F)"><span class="btnIcon">🔍</span><span class="btnLabel">Find</span></button>
+  <button id="zoomOut" title="Zoom out"><span class="btnIcon">A−</span><span class="btnLabel">Zoom −</span></button>
+  <button id="zoomIn" title="Zoom in"><span class="btnIcon">A+</span><span class="btnLabel">Zoom +</span></button>
+  <button id="dark" title="Dark mode for this page"><span class="btnIcon">🌙</span><span class="btnLabel">Dark</span></button>
+  <button id="reader" title="Reader view"><span class="btnIcon">📖</span><span class="btnLabel">Reader</span></button>
+  <button id="bookmark" class="primary" title="Bookmark this tab (Ctrl+D)"><span class="btnIcon">⭐</span><span class="btnLabel">Bookmark</span></button>
+  <button id="bookmarkList" title="Bookmarks list (Ctrl+Shift+B)"><span class="btnIcon">🔖▾</span><span class="btnLabel">Bookmarks</span></button>
+  <button id="pin" title="Pin / unpin tab"><span class="btnIcon">📌</span><span class="btnLabel">Pin</span></button>
+  <button id="onetab" title="Send all tabs to OneTab"><span class="btnIcon">📥</span><span class="btnLabel">OneTab</span></button>
+  <button id="suspend" title="Suspend other tabs (free memory)"><span class="btnIcon">💤</span><span class="btnLabel">Suspend</span></button>
+  <button id="downloadsBtn" title="Downloads"><span class="btnIcon">⬇</span><span class="btnLabel">Downloads</span></button>
+  <button id="settingsBtn" title="Settings / start page (Ctrl+,)"><span class="btnIcon">⚙</span><span class="btnLabel">Settings</span></button>
+  <button id="menu" title="Tab tools menu"><span class="btnIcon">☰</span><span class="btnLabel">Menu</span></button>
+</div>
+<div id="suggest" role="listbox" hidden></div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div>
+<div id="panel"></div>
+<script src="tabs.js"></script>
+</body>
+</html>

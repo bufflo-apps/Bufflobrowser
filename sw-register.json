@@ -1,0 +1,39 @@
+{
+  "name": "BuffloBrowser",
+  "slug": "bufflobrowser",
+  "version": "0.16.0",
+  "category": "인터넷·커뮤니케이션",
+  "kind": "desktop-app",
+  "zip": "bufflobrowser-261220-v16.zip",
+  "title_ko": "BuffloBrowser — Chromium 엔진 브라우저",
+  "title_en": "BuffloBrowser — Chromium-engine browser",
+  "intro1_ko": "Chromium 엔진으로 사이트·영상·다운로드가 크롬처럼 동작하는 리눅스 브라우저입니다.",
+  "intro1_en": "A Linux browser on the Chromium engine, so sites, video and downloads behave like Chrome.",
+  "intro_ko": "BuffloBrowser는 Chromium(Electron) 엔진을 쓰는 리눅스 브라우저입니다.\nv16에서 WebKitGTK를 버리고 Chromium으로 바꿔 다운로드가 실제로 되고 무거운 페이지도 크롬처럼 열립니다.\n다운로드는 실제 다운로드 폴더(~/다운로드 등)에 저장되고 도구줄 다운로드 목록에서 진행률·완료 파일 열기가 됩니다.\n주소창 자동완성(히스토리·북마크)과 Chromium 버전 표시, 다운로드 폴더·저장 위치 묻기 설정을 지원합니다.\n실행하면 바로 브라우저 창이 뜨고, 설정/시작 창은 ⚙·☰ 메뉴·Ctrl+, 로 필요할 때만 열립니다.\nCtrl+T/W, Ctrl+Tab, Ctrl+1~9 탭 단축키와 새 탭 화면, 지난번 탭 복원을 지원합니다.\n개인 창(메모리 프로필), 네트워크 수준 광고/추적 차단 실드를 지원합니다.\nOneTab, 이름 붙인 탭 세션, 탭 고정, 탭 전체 북마크를 지원합니다.\n메모리 제한으로 안 쓰는 탭을 휴면시켜 메모리를 비웁니다.\n북마크 폴더·검색·정렬·중복 제거·가져오기/내보내기, 기록 검색을 지원합니다.\n검색엔진은 DuckDuckGo, Brave, Google, Naver 등 8개와 사용자 주소 중에 고릅니다.\nChromium이 포함돼 AppImage가 약 150–250MB입니다.",
+  "intro_en": "BuffloBrowser is a Linux browser on the Chromium (Electron) engine.\nv16 keeps WebKitGTK with Chromium, so downloads actually work and heavy pages open like Chrome.\nDownloads save into the real Downloads folder with a toolbar downloads list (progress, open file/folder).\nAddress autocomplete from history/bookmarks, Chromium version display, and download folder / ask-where-to-save settings are supported.\nLaunch opens the browser window directly; settings appear only from ⚙, the ☰ menu, or Ctrl+,.\nTab shortcuts (Ctrl+T/W, Ctrl+Tab, Ctrl+1-9), a new-tab page, and last-session restore are supported.\nPrivate windows (in-memory profile) and a network-level ad/tracker Shield are supported.\nOneTab, named tab sessions, pinned tabs, and bookmark-all-tabs are supported.\nMemory limits suspend idle tabs to free memory.\nBookmarks have folders, search, sort, dedupe, and import/export; history has search.\nChoose from 8 search engines or a custom URL.\nChromium is bundled, so the AppImage is roughly 150-250 MB.",
+  "summary": {
+    "en": "Chromium (Electron) engine edition v16: downloads fixed to the real Downloads folder with list/progress, address autocomplete, Chromium version display, download settings, network-level Shield, tabs/OneTab/sessions/pin/suspend, private windows",
+    "ko": "Chromium(Electron) 엔진판 v16: 실제 다운로드 폴더 저장+목록/진행률, 주소 자동완성, Chromium 버전 표시, 다운로드 설정, 네트워크 수준 실드, 탭/OneTab/세션/고정/휴면, 개인 창"
+  },
+  "description": {
+    "en": "BuffloBrowser v16 is a Linux browser on the Chromium engine (Electron). Real in-window tabs, downloads to the real Downloads folder with collision-free names, a downloads list with progress, address autocomplete from history/bookmarks, Chromium version display and download settings, network-level Shield (expanded ad/tracker list, custom block/allow lists, cosmetic hiding, element picker), OneTab groups, named sessions, pinned tabs, private windows with in-memory profiles, bookmark management, memory limits with idle-tab suspension, searchable history, 8 search engines plus custom. Chromium is bundled (AppImage roughly 150-250 MB); no Widevine DRM, no extensions/sync/password manager.",
+    "ko": "BuffloBrowser v16는 Chromium 엔진(Electron) 리눅스 브라우저입니다. 창 안 진짜 탭, 실제 다운로드 폴더 저장(같은 이름 자동 회피)+다운로드 목록/진행률, 주소 자동완성, Chromium 버전 표시, 다운로드 설정, 네트워크 수준 실드(확장 광고/추적 목록, 사용자 차단·허용, 요소 숨기기·선택), OneTab, 이름 붙인 세션, 탭 고정, 메모리 프로필 개인 창, 북마크 관리, 안 쓰는 탭 휴면, 기록 검색, 검색엔진 8개+사용자 주소를 지원합니다. Chromium 포함으로 AppImage 약 150–250MB이며 Widevine DRM·확장·동기화·비밀번호 관리는 없습니다."
+  },
+  "platforms": [
+    "linux"
+  ],
+  "install": {
+    "ubuntu": "unzip bufflobrowser-261220-v16.zip && cd bufflobrowser && ./build-appimage.sh --install-deps --install",
+    "arch": "unzip bufflobrowser-261220-v16.zip && cd bufflobrowser && ./build-appimage.sh --install-deps --install"
+  },
+  "install_ko": "소스 zip을 풀어 ./build-appimage.sh --install-deps --install 로 빌드하세요(Node.js/npm 설치 포함, Chromium 포함 AppImage 생성).",
+  "install_en": "Unzip the source and build with ./build-appimage.sh --install-deps --install (installs Node.js/npm, builds the Chromium-bundled AppImage).",
+  "homepage": "",
+  "languages": [
+    "en",
+    "ko"
+  ],
+  "license": "MIT",
+  "author": "Bufflo",
+  "note": "v16 (0.16.0) 다운로드 저장 위치 수정(홈 폴더로 새던 문제), 다운로드 목록/진행률, 주소 자동완성, Chromium 버전 표시, 다운로드 설정. v15 이하 빌드 금지. Chromium 포함 AppImage 약 150–250MB, Widevine 없음."
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuffloBrowser Private</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{font:13px system-ui;background:#2a1a33;color:#e8f5e9;display:flex;align-items:center;gap:5px;padding:4px 8px}
+button{background:rgba(255,255,255,.08);color:#e8f5e9;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap;font:inherit}
+button:hover{background:rgba(255,255,255,.16)}
+#addr{flex:1;min-width:0;background:rgba(0,0,0,.35);color:#e8f5e9;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:5px 8px;font:inherit}
+#shield{white-space:nowrap;opacity:.9}.ver{font-size:10px;opacity:.55;white-space:nowrap}
+</style>
+</head>
+<body>
+<button id="back" title="Back (Alt+Left)">◀</button>
+<button id="forward" title="Forward (Alt+Right)">▶</button>
+<button id="reload" title="Reload (Ctrl+R)">↻</button>
+<span>🕵 Private</span>
+<input id="addr" placeholder="Search or type an address, then Enter">
+<span id="shield" title="Shield blocked count">🛡 0</span>
+<button id="copy" title="Copy title + URL">☆</button>
+<button id="find" title="Find in page (Ctrl+F)">🔍</button>
+<button id="zoomOut" title="Zoom out">A−</button>
+<button id="zoomIn" title="Zoom in">A+</button>
+<button id="dark" title="Dark mode for this page">🌙</button>
+<button id="reader" title="Reader view">📖</button>
+<span class="ver">v0.16.0</span>
+<script src="private.js"></script>
+</body>
+</html>
